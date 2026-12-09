@@ -3,7 +3,9 @@ package com.cloudcontactai.sdk.examples;
 import com.cloudcontactai.sdk.CCAIClient;
 import com.cloudcontactai.sdk.common.CCAIConfig;
 import com.cloudcontactai.sdk.email.EmailAccount;
+import com.cloudcontactai.sdk.email.EmailContactResponse;
 import com.cloudcontactai.sdk.email.EmailResponse;
+import com.cloudcontactai.sdk.email.EmailSender;
 
 import java.util.Arrays;
 import java.util.HashMap;
@@ -73,6 +75,17 @@ public class BasicEmailExample {
                 "CloudContactAI"                   // senderName
             );
             System.out.println("Bulk email sent! Campaign ID: " + response2.getCampaignId());
+
+            // Example 3: List senders and send an email to an existing contact
+            for (EmailSender sender : client.getEmail().getSenders()) {
+                System.out.println("Sender: " + sender.getSenderName() + " <" + sender.getSenderEmail() + "> default=" + sender.isDefault());
+            }
+            String contactId = System.getenv("CCAI_TEST_CONTACT_ID");
+            if (contactId != null && !contactId.isEmpty()) {
+                EmailContactResponse response3 = client.getEmail().sendToContact(
+                    contactId, "Hello from CCAI Java SDK", "<p>Sent to a single contact.</p>");
+                System.out.println("Email to contact queued! Message ID: " + response3.getMessageId());
+            }
 
         } catch (Exception e) {
             System.err.println("Error: " + e.getMessage());
