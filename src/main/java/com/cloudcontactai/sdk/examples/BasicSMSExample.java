@@ -86,6 +86,13 @@ public class BasicSMSExample {
                     null
             );
             System.out.println("SMS custom message data sent! ID: " + response4.getResponseId());
+
+            // Example 5: Send SMS to an existing contact
+            String contactId = System.getenv("CCAI_TEST_CONTACT_ID");
+            if (contactId != null && !contactId.isEmpty()) {
+                SMSResponse response5 = client.getSms().sendToContact(contactId, "Hello from CCAI Java SDK!");
+                System.out.println("SMS to contact sent! ID: " + response5.getId());
+            }
         } catch (Exception e) {
             System.err.println("Error: " + e.getMessage());
             e.printStackTrace();

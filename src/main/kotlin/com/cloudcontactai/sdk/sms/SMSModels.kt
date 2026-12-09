@@ -1,6 +1,7 @@
 package com.cloudcontactai.sdk.sms
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties
+import com.fasterxml.jackson.annotation.JsonInclude
 import com.fasterxml.jackson.annotation.JsonProperty
 
 @JsonIgnoreProperties(ignoreUnknown = true)
@@ -37,4 +38,11 @@ data class SMSCampaignStatus(
     @JsonProperty("totalMessages") val totalMessages: Int,
     @JsonProperty("sentMessages") val sentMessages: Int,
     @JsonProperty("failedMessages") val failedMessages: Int = 0
+)
+
+@JsonInclude(JsonInclude.Include.NON_NULL)
+@JsonIgnoreProperties(ignoreUnknown = true)
+data class ContactMessageRequest(
+    @JsonProperty("message") val message: String,
+    @JsonProperty("pictureFileKey") val pictureFileKey: String? = null
 )

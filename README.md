@@ -7,6 +7,7 @@ A Kotlin/Java client library for interacting with the [CloudContactAI](https://c
 - Send SMS messages to single or multiple recipients
 - Send MMS messages with images to single or multiple recipients
 - Send Email campaigns to single or multiple recipients
+- Send a single SMS/MMS or email to an existing contact (`sendToContact`, `getSenders`)
 - Brand registration and management for TCR verification
 - Campaign registration and management for TCR carrier vetting
 - Manage webhooks for event notifications
@@ -218,6 +219,19 @@ ccai.close()
 
 The message body is resolved server-side from the template. Variable substitution (e.g. `${firstName}`) is applied automatically using the recipient's account data.
 
+#### SMS/MMS to an existing contact
+
+```kotlin
+// SMS to a contact (by contact ID)
+val sent = ccai.sms.sendToContact("contact-id-123", "Hello from the SDK!")
+println("Message sent with ID: ${sent.id}")
+
+// MMS to a contact (pictureFileKey from the MMS upload workflow)
+ccai.sms.sendToContact("contact-id-123", "Check this out!", "clientId/campaign/photo.png")
+```
+
+`contactId`, `message` are required (an `IllegalArgumentException` is thrown otherwise, without calling the API). API errors (404 contact not found, 400, 426) raise `CCAIException`.
+
 #### Email Usage
 
 ```kotlin
@@ -255,6 +269,24 @@ val campaignResponse = ccai.email.send(
 )
 
 println("Email campaign sent with ID: ${campaignResponse.id}")
+```
+
+##### Send a single email to an existing contact
+
+```kotlin
+// senderEmail, senderName and replyEmail are optional (the account defaults are used when omitted)
+val sent = ccai.email.sendToContact(
+    contactId = "contact-id-123",
+    subject = "Welcome",
+    message = "<p>Hello, thanks for joining!</p>",
+    senderEmail = "noreply@yourcompany.com",
+    senderName = "Your Company",
+    replyEmail = "support@yourcompany.com"
+)
+println("Email queued with message ID: ${sent.messageId} (${sent.status})")
+
+// List the senders available for the account
+ccai.email.getSenders().forEach { println("${it.senderName} <${it.senderEmail}> default=${it.isDefault}") }
 ```
 
 #### MMS Usage
@@ -646,6 +678,13 @@ SMSResponse response = ccai.getSms().sendSingle(
 );
 
 System.out.println("Message sent with ID: " + response.getId());
+
+// Send an SMS to an existing contact (add a third argument with the picture file key for MMS)
+SMSResponse sent = ccai.getSms().sendToContact("contact-id-123", "Hello from the SDK!");
+
+// Send an email to an existing contact (sender fields are optional)
+EmailContactResponse emailSent = ccai.getEmail().sendToContact("contact-id-123", "Welcome", "<p>Hello!</p>");
+List<EmailSender> senders = ccai.getEmail().getSenders();
 
 ccai.close();
 ```

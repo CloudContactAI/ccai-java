@@ -178,4 +178,54 @@ class SMSServiceTest {
         val body = recorded.body.readUtf8()
         assertTrue(body.contains("\"templateId\":99"))
     }
+
+    @Test
+    fun `should send SMS to contact`() {
+        mockServer.enqueue(MockResponse().setResponseCode(200)
+            .setBody("""{"id": "msg-1", "status": "SENT"}""")
+            .addHeader("Content-Type", "application/json"))
+
+        val response = client.sms.sendToContact("contact 1/x", "Hi there")
+
+        val request = mockServer.takeRequest()
+        assertEquals("POST", request.method)
+        assertEquals("/v2/messages/contact/contact%201%2Fx/send", request.path)
+        assertEquals("Bearer test-key", request.getHeader("Authorization"))
+        val body = request.body.readUtf8()
+        assertTrue(body.contains("\"message\":\"Hi there\""))
+        assertFalse(body.contains("pictureFileKey"))
+        assertEquals("msg-1", response.id)
+        assertEquals("SENT", response.status)
+    }
+
+    @Test
+    fun `should send MMS to contact with picture file key`() {
+        mockServer.enqueue(MockResponse().setResponseCode(200)
+            .setBody("""{"id": 7}""")
+            .addHeader("Content-Type", "application/json"))
+
+        val response = client.sms.sendToContact("c1", "MMS", "client/campaign/pic.png")
+
+        val body = mockServer.takeRequest().body.readUtf8()
+        assertTrue(body.contains("\"pictureFileKey\":\"client/campaign/pic.png\""))
+        assertEquals("7", response.id)
+    }
+
+    @Test
+    fun `should validate SMS to contact input without calling the API`() {
+        assertThrows(IllegalArgumentException::class.java) { client.sms.sendToContact("", "msg") }
+        assertThrows(IllegalArgumentException::class.java) { client.sms.sendToContact("c1", "") }
+        assertEquals(0, mockServer.requestCount)
+    }
+
+    @Test
+    fun `should raise errors when sending SMS to contact fails`() {
+        for (code in listOf(404, 400, 426)) {
+            mockServer.enqueue(MockResponse().setResponseCode(code).setBody("""{"error":"x"}"""))
+            val ex = assertThrows(com.cloudcontactai.sdk.common.CCAIException::class.java) {
+                client.sms.sendToContact("c1", "msg")
+            }
+            assertTrue(ex.message!!.contains("HTTP $code"))
+        }
+    }
 }

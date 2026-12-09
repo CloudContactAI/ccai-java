@@ -16,10 +16,10 @@ import java.util.Base64
 import kotlin.system.exitProcess
 
 // ---------------------------------------------------------------------------
-// CCAI Java (Kotlin) SDK Integration Tests — 54 tests
+// CCAI Java (Kotlin) SDK Integration Tests — 58 tests
 // Covers: SMS (1-6), MMS (7-17), Email (18-22), Webhook (23-29), Contact (30-31),
 // Brands (32-36), Campaigns (37-42), ContactValidator (43-46), Negative cases (47-52),
-// SMS Templates (53-54)
+// SMS Templates (53-54), Contact sends (55-58)
 //
 // Test results use three states:
 //   PASS — the test ran and all assertions held
@@ -710,6 +710,35 @@ fun main() {
         runTest("54 SMS sendSingleWithTemplate") {
             val res = client.sms.sendSingleWithTemplate(first1, last1, phone1, templateId, "Java Single Template Test")
             check(res.id.isNotBlank()) { "Empty id in response" }
+        }
+
+        println("\n--- Contact sends ---")
+        val contactId = System.getenv("CCAI_TEST_CONTACT_ID").orEmpty()
+
+        runTest("55 SMS sendToContact") {
+            if (contactId.isBlank()) skipTest("CCAI_TEST_CONTACT_ID not set")
+            val res = client.sms.sendToContact(contactId, "Hello contact from Java SDK!")
+            check(res.id.isNotBlank()) { "Empty id in response" }
+        }
+
+        runTest("56 SMS sendToContact (MMS)") {
+            if (contactId.isBlank()) skipTest("CCAI_TEST_CONTACT_ID not set")
+            val fk = fileKey ?: skipTest("dependency test 07 failed")
+            if (!uploadOk) skipTest("dependency test 08 failed")
+            val res = client.sms.sendToContact(contactId, "MMS to contact from Java SDK!", fk)
+            check(res.id.isNotBlank()) { "Empty id in response" }
+        }
+
+        runTest("57 Email getSenders") {
+            val senders = client.email.getSenders()
+            check(senders.isNotEmpty()) { "No senders returned" }
+            check(senders.first().senderEmail.isNotBlank()) { "Sender has no senderEmail" }
+        }
+
+        runTest("58 Email sendToContact") {
+            if (contactId.isBlank()) skipTest("CCAI_TEST_CONTACT_ID not set")
+            val res = client.email.sendToContact(contactId, "Java SDK contact email", "<p>Hello contact from Java SDK!</p>")
+            check(res.messageId > 0) { "Response has no messageId" }
         }
     } finally {
         // -------------------------------------------------------------------
