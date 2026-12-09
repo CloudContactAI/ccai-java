@@ -1,6 +1,7 @@
 package com.cloudcontactai.sdk.email
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties
+import com.fasterxml.jackson.annotation.JsonInclude
 import com.fasterxml.jackson.annotation.JsonProperty
 
 @JsonIgnoreProperties(ignoreUnknown = true)
@@ -44,4 +45,37 @@ data class EmailCampaignStatus(
     @JsonProperty("totalEmails") val totalEmails: Int,
     @JsonProperty("sentEmails") val sentEmails: Int,
     @JsonProperty("failedEmails") val failedEmails: Int = 0
+)
+
+@JsonInclude(JsonInclude.Include.NON_NULL)
+@JsonIgnoreProperties(ignoreUnknown = true)
+data class ContactEmailRequest(
+    @JsonProperty("subject") val subject: String,
+    @JsonProperty("message") val message: String,
+    @JsonProperty("senderEmail") val senderEmail: String? = null,
+    @JsonProperty("senderName") val senderName: String? = null,
+    @JsonProperty("replyEmail") val replyEmail: String? = null
+)
+
+/** Response of sending a single email to a contact. The email is queued (PENDING) and delivered asynchronously. */
+@JsonIgnoreProperties(ignoreUnknown = true)
+data class EmailContactResponse(
+    @JsonProperty("messageId") val messageId: Long,
+    @JsonProperty("campaignId") val campaignId: Long? = null,
+    @JsonProperty("contactId") val contactId: String? = null,
+    @JsonProperty("email") val email: String? = null,
+    @JsonProperty("subject") val subject: String? = null,
+    @JsonProperty("senderEmail") val senderEmail: String? = null,
+    @JsonProperty("senderName") val senderName: String? = null,
+    @JsonProperty("replyEmail") val replyEmail: String? = null,
+    @JsonProperty("status") val status: String? = null
+)
+
+/** A sender available for the account. */
+@JsonIgnoreProperties(ignoreUnknown = true)
+data class EmailSender(
+    @JsonProperty("senderEmail") val senderEmail: String,
+    @JsonProperty("senderName") val senderName: String? = null,
+    @JsonProperty("replyEmail") val replyEmail: String? = null,
+    @JsonProperty("default") val isDefault: Boolean = false
 )
